@@ -1,5 +1,5 @@
 public class TreatmentRoom {
-    private Semaphore rooms;
+    private final Semaphore rooms;
 
     public TreatmentRoom() {
         //only two treatment rooms exist in the department
