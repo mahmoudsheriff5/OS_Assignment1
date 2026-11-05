@@ -2,11 +2,11 @@ import java.util.LinkedList;
 import java.util.Queue;
 
 public class WaitingRoom {
-    private final Semaphore empty;
-    private final Semaphore full;
-    private final Semaphore lock;
-    private final Queue<Integer> q;
-    private final int cap;
+    private Semaphore empty;
+    private Semaphore full;
+    private Semaphore lock;
+    private Queue<Integer> q;
+    private int cap;
 
     public WaitingRoom(int size) {
         this.cap = size;
@@ -24,15 +24,14 @@ public class WaitingRoom {
     }
 
     public void add(int id) {
-        //non blocking check to see if a seat is available immediately
+        //non-blocking check to see if a seat is available immediately
         boolean gotSeatImmediately = empty.timedWait(0);
 
         if (!gotSeatImmediately) {
             //room is full, patient waits outside
-            synchronized (System.out) {
-                System.out.println("The waiting room is full.");
-                System.out.println("P" + id + " is waiting outside for an available seat.");
-            }
+            System.out.println("The waiting room is full.");
+            System.out.println("P" + id + " is waiting outside for an available seat.");
+
             //block until a seat becomes available
             empty.customWait();
         }
