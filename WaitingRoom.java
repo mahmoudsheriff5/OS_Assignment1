@@ -29,8 +29,10 @@ public class WaitingRoom {
 
         if (!gotSeatImmediately) {
             //room is full, patient waits outside
-            System.out.println("The waiting room is full.");
-            System.out.println("P" + id + " is waiting outside for an available seat.");
+            if (id != -1) {
+                System.out.println("The waiting room is full.");
+                System.out.println("P" + id + " is waiting outside for an available seat.");
+            }
 
             //block until a seat becomes available
             empty.customWait();
@@ -38,7 +40,9 @@ public class WaitingRoom {
 
         lock.customWait();
         q.add(id);
-        System.out.println("P" + id + " entered the waiting room.");
+        if (id != -1) {
+            System.out.println("P" + id + " entered the waiting room.");
+        }
         lock.signal();
         full.signal();
     }

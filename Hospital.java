@@ -1,14 +1,12 @@
-import java.io.OutputStream;
-import java.io.PrintStream;
 import java.util.Scanner;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CountDownLatch;
 
 public class Hospital {
     public static void main(String[] args) {
         Scanner scanner = new Scanner(System.in);
 
-        
         System.out.print("Waiting room capacity: ");
         int waitingCapacity = scanner.nextInt();
 
@@ -24,14 +22,14 @@ public class Hospital {
             System.out.print("P" + i + (i == numPatients ? "\n" : " "));
         }
 
-        
         WaitingRoom waitingRoom = new WaitingRoom(waitingCapacity);
         TreatmentRoom treatmentRoom = new TreatmentRoom();
 
-        
+        CountDownLatch latch = new CountDownLatch(numPatients);
+
         List<Thread> doctorThreads = new ArrayList<>();
         for (int i = 1; i <= numDoctors; i++) {
-            Doctor doctor = new Doctor(i, waitingRoom, treatmentRoom); 
+            Doctor doctor = new Doctor(i, waitingRoom, treatmentRoom, latch); 
             Thread docThread = new Thread(doctor);
             doctorThreads.add(docThread);
             docThread.start();
@@ -46,35 +44,14 @@ public class Hospital {
             patThread.start();
         }
 
-       
-        for (Thread patThread : patientThreads) {
-            try {
-                patThread.join();
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-            }
-        }
-
-        
         try {
-           
-            Thread.sleep(15000); 
-            
-            // Temporarily suppress console output to hide "P-1 entered..." prints
-            PrintStream originalOut = System.out;
-            System.setOut(new PrintStream(new OutputStream() {
-                public void write(int b) {
-                    // Do nothing
-                }
-            }));
+            // Wait until all patients have finished treatment
+            latch.await();
 
-            // Send signal to doctors
+            // Send stop signal to doctors
             for (int i = 0; i < numDoctors; i++) {
                 waitingRoom.add(-1);
             }
-            
-            // Restore console output
-            System.setOut(originalOut);
 
             for (Thread docThread : doctorThreads) {
                 docThread.join();

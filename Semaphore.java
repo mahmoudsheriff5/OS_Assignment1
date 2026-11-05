@@ -7,21 +7,25 @@ public class Semaphore
         this.value = initialValue;
     }
 
-
     public synchronized void customWait() 
     {
+        boolean interrupted = false;
         while (value == 0) 
-            {
+        {
             try 
             {
                 wait(); 
             } 
             catch (InterruptedException e) 
             {
-                Thread.currentThread().interrupt();
+                interrupted = true;
             }
         }
         value--; 
+        if (interrupted) 
+        {
+            Thread.currentThread().interrupt();
+        }
     }
 
     public synchronized void signal() 
@@ -34,10 +38,16 @@ public class Semaphore
     {
         long startTime = System.currentTimeMillis();
         long timeRemaining = timeoutMillis;
+        boolean interrupted = false;
 
-        while (value == 0) {
+        while (value == 0) 
+        {
             if (timeRemaining <= 0) 
             {
+                if (interrupted) 
+                {
+                    Thread.currentThread().interrupt();
+                }
                 return false; 
             }
             
@@ -47,13 +57,17 @@ public class Semaphore
             } 
             catch (InterruptedException e) 
             {
-                Thread.currentThread().interrupt();
+                interrupted = true;
             }
             
             timeRemaining = timeoutMillis - (System.currentTimeMillis() - startTime);
         }
         
         value--; 
+        if (interrupted) 
+        {
+            Thread.currentThread().interrupt();
+        }
         return true; 
     }
 

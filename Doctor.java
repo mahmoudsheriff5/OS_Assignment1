@@ -1,19 +1,22 @@
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.concurrent.CountDownLatch;
 
 public class Doctor implements Runnable {
 
     private int id;
     private WaitingRoom waitingRoom;
     private TreatmentRoom treatmentRoom;
+    private CountDownLatch latch;
 
     private static final long ROOM_TIMEOUT = 3000;
 
     public Doctor(int id, WaitingRoom waitingRoom,
-                  TreatmentRoom treatmentRoom) {
+                  TreatmentRoom treatmentRoom, CountDownLatch latch) {
 
         this.id = id;
         this.waitingRoom = waitingRoom;
         this.treatmentRoom = treatmentRoom;
+        this.latch = latch;
     }
 
     @Override
@@ -26,7 +29,6 @@ public class Doctor implements Runnable {
 
             // Special value indicating that the simulation is finished
             if (patientId == -1) {
-                System.out.println("Doctor " + id + " is stopping.");
                 break;
             }
 
@@ -63,10 +65,6 @@ public class Doctor implements Runnable {
                         "Doctor " + id + " finished treating P" + patientId + "."
                     );
 
-                    System.out.println(
-                        "P" + patientId + " left."
-                    );
-
                 } catch (InterruptedException e) {
 
                     Thread.currentThread().interrupt();
@@ -84,6 +82,12 @@ public class Doctor implements Runnable {
                 System.out.println(
                     "Doctor " + id + " is now available."
                 );
+
+                System.out.println(
+                    "P" + patientId + " left."
+                );
+
+                latch.countDown();
 
             } else {
 
